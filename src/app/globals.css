@@ -1,0 +1,135 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+
+/* 디자인 B 데이라이트. 둥근 상자의 모서리는 모두 --radius 하나를 쓴다. 시트와 대화상자에도 적용되도록 테마 속성에 둔다. */
+[data-astryx-theme] {
+  --sky-light: #7dd3fc; --sky-mid: #38bdf8; --sky: #0ea5e9; --blue: #3b82f6; --navy: #0f172a; --routine-a: #38bdf8; --routine-b: #a78bfa; --routine-c: #34d399; --routine-d: #fbbf24; --ink: #03121f;
+  --radius: 24px; --radius-element: var(--radius); --radius-container: var(--radius); --radius-inner: 14px;
+  --color-accent: #0ea5e9; --color-text-accent: #0369a1; --color-icon-accent: #0ea5e9; --color-on-accent: #fff;
+  --color-accent-muted: #0ea5e91f; --color-background-body: #e9f4fc; --color-background-card: #fff;
+  --color-background-surface: #fff; --color-border: #0f172a12; --color-track: #0f172a0d;
+  --font-family-body: var(--font-wanted), -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --font-family-heading: var(--font-family-body);
+}
+html { background: #e9f4fc; color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: #e9f4fc; color: var(--color-text-primary); font-family: var(--font-wanted), -apple-system, 'Apple SD Gothic Neo', sans-serif; overscroll-behavior-y: none; word-break: keep-all; }
+
+/* 땀 난 손으로도 누르기 쉽게 48px 이상 */
+.app button, dialog button, .nav button { min-height: 48px; touch-action: manipulation; }
+.app button[aria-label]:has(> svg:only-child), .icon-button { min-width: 48px; }
+input { font-size: 16px !important; } /* 아이폰이 입력할 때 화면을 확대하지 않게 한다 */
+
+.app { max-width: 480px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 0; gap: 12px; }
+.app h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 0; letter-spacing: -0.4px; }
+.page-title { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none;
+  margin: 0 -18px; padding: 2px 18px 16px; }
+.scroll > * { flex: none; }
+.with-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.dim { opacity: 0.62; }
+.small { font-size: 13px; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: var(--radius); background: var(--color-accent-muted); color: var(--color-text-accent); white-space: nowrap; }
+.chip.warn { background: #fef3c7; color: #92400e; }
+
+.hero { border-radius: var(--radius); padding: 16px; min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  color: var(--navy); background: linear-gradient(110deg, var(--sky-light), var(--sky-mid) 35%, var(--blue)); }
+.hero b { display: block; font-size: 30px; line-height: 1.1; }
+.hero small { color: inherit; display: block; font-size: 13px; margin-top: 4px; }
+.ticks { display: flex; gap: 3px; height: 20px; align-items: stretch; }
+.ticks i { width: 2px; border-radius: 2px; background: currentColor; opacity: 0.28; }
+.ticks i.on { opacity: 1; }
+
+.thumb { width: 42px; height: 42px; flex: none; border-radius: 13px; display: grid; place-items: center; font-weight: 600;
+  background: var(--color-accent-muted); color: var(--color-text-accent); }
+.thumb.done { background: var(--sky); color: #fff; }
+
+/* 글자가 있는 주 버튼은 남색. 하늘색 위 흰 글자는 대비가 2.8이라 읽기 어렵다. */
+.app button[data-variant='primary'], dialog button[data-variant='primary'], .cta > button.main { background: var(--navy); color: #fff; }
+.cta { display: grid; gap: 8px; }
+.cta > button { height: 56px; width: 100%; border-radius: var(--radius); font-size: 16px; }
+
+.nav { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 4px;
+  padding: 5px; border-radius: var(--radius); background: var(--color-background-card); border: 1px solid var(--color-border); box-shadow: 0 2px 10px #0f172a1f; }
+.nav button { min-height: 48px; display: flex; gap: 6px; align-items: center; padding: 0 16px; border: 0; border-radius: var(--radius); background: none; color: inherit;
+  font: inherit; font-size: 13px; white-space: nowrap; opacity: 0.65; }
+.nav button[aria-current] { opacity: 1; background: var(--color-accent-muted); color: var(--color-text-accent); }
+
+.set { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 8px; border-radius: var(--radius); background: var(--color-background-card); border: 1px solid var(--color-border); }
+.set .no { width: 34px; text-align: center; font-size: 13px; opacity: 0.7; }
+.set.now { border: 2px solid var(--sky); padding: 4px 5px 4px 7px; }
+.set.next { opacity: 0.5; }
+.field { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--color-track); color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
+.field b { font-size: 17px; }
+.field small { font-size: 11px; opacity: 0.7; }
+.field[aria-pressed='true'] { border-color: var(--sky); }
+.check { width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--color-track); color: inherit; }
+.set.done .check { background: var(--sky); color: #fff; }
+
+.dial { display: flex; align-items: center; justify-content: space-between; }
+.dial .num { border: 0; background: none; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  min-width: 120px; font-variant-numeric: tabular-nums; }
+.dial .num b { font-size: 46px; margin: 4px 0; }
+.dial .num small { opacity: 0.35; font-size: 17px; }
+
+.rest { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 0 8px 0 20px; height: 58px; flex: none;
+  border-radius: var(--radius); border: 1px solid var(--sky); font-size: 13px; }
+.rest .fill { position: absolute; inset: 0 auto 0 0; background: var(--color-accent-muted); }
+.rest > :not(.fill) { position: relative; }
+.rest b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.rest button { border: 0; background: none; color: inherit; font: inherit; padding: 0 10px; }
+button.rest.over { width: 100%; justify-content: center; background: var(--sky); color: var(--ink); font: inherit; font-weight: 600; font-size: 16px; }
+.foot { display: flex; flex-direction: column; gap: 10px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+
+.workout-calendar { display: grid; justify-content: center; }
+.workout-calendar > .astryx-calendar { padding: 8px 0; }
+.workout-calendar button[data-date] { position: relative; min-width: 44px; min-height: 44px; border-radius: 50%; }
+.workout-calendar button[data-date]::after { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font-size: 9px; line-height: 1; font-weight: 600; }
+.legend { display: flex; gap: 16px; font-size: 13px; padding: 0 4px; }
+.legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--routine-a); }
+.legend .B::before { background: var(--routine-b); }
+.legend .C::before { background: var(--routine-c); }
+.legend .D::before { background: var(--routine-d); }
+.badge { min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; border-radius: var(--radius); display: inline-grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--routine-a); }
+.badge.B { background: var(--routine-b); }
+.badge.C { background: var(--routine-c); }
+.badge.D { background: var(--routine-d); }
+.big { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.big small { font-size: 12px; opacity: 0.65; margin: 0 4px 0 2px; font-weight: 400; }
+.muscle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; min-height: 24px; }
+.muscle > span:first-child { width: 100px; }
+.muscle > span:last-child { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+.muscle .ticks { height: 14px; color: var(--sky); }
+.grid { display: grid; gap: 8px; }
+.grid.week { grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.grid.regions { grid-template-columns: repeat(2, 1fr); }
+.grid.year { grid-template-columns: repeat(3, 1fr); }
+.line { display: flex; width: 100%; align-items: center; gap: 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 4px; }
+.sheet { display: flex; flex-direction: column; gap: 14px; padding-bottom: env(safe-area-inset-bottom); }
+.app *, .sheet * { word-break: keep-all; }
+.sheet h2 { margin: 0; font-size: 20px; }
+.sheet > button, .sheet .stack > button { width: 100%; }
+.notice { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border: 1px solid var(--color-border); border-radius: var(--radius);
+  background: var(--color-background-card); font-size: 14px; }
+/* 안내 상자의 동작은 따로 된 알약이 아니라 상자 안의 글자다. */
+.notice > button { background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; padding-inline: 0; margin-right: 8px; }
+.notice > button * { font-size: inherit; }
+.effort { border: 0; margin: 0; padding: 0; }
+.effort legend { padding: 0; font-weight: 600; }
+.effort output { display: block; margin: 8px 0 12px; min-height: 32px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.effort output b { font-size: 28px; line-height: 32px; color: var(--color-text-primary); }
+.bars { display: flex; align-items: flex-end; height: 64px; }
+.bars label { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; padding: 0 2px; cursor: pointer; }
+.bars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.bars i { width: 100%; border-radius: 4px; background: #0f172a1a; }
+.bars .on i { background: var(--sky); }
+.bars input:focus-visible + i { outline: 3px solid var(--color-text-accent); outline-offset: 2px; }
+.scale { display: grid; grid-template-columns: 3fr 3fr 2fr 2fr; margin-top: 8px; font-size: 13px; color: var(--color-text-secondary); text-align: center; }
+.lucide { stroke-width: 1.5; }
+.error { color: #b91c1c; font-size: 14px; margin: 0; }

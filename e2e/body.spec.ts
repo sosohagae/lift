@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test'
+import { complete, open, start } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: '몸상태', exact: true }).click()
+})
+
+test('체중과 근육량을 한 번에, 또는 한쪽만 저장한다', async ({ page }) => {
+  const form = page.getByRole('region', { name: '새로 재기' })
+  const trend = page.getByRole('region', { name: '추세' })
+  const save = async (date: string, weight: string, muscle = '') => {
+    await form.getByLabel('날짜').fill(date)
+    await form.getByLabel('체중', { exact: true }).fill(weight)
+    await form.getByLabel('근육량', { exact: true }).fill(muscle)
+    await form.getByRole('button', { name: '저장' }).click()
+  }
+  await expect(trend.getByText('임시 기준 70kg')).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+  await save('2027-01-01', '70', '34.1')
+  await expect(trend.getByRole('button', { name: /1월 1일 체중 70kg/ })).toBeVisible()
+  await save('2027-01-02', '72')
+  await expect(trend.getByRole('button', { name: /1월 2일/ })).toBeVisible()
+  await save('2027-01-03', '70.5')
+  await expect(trend.getByText('최근 7일 기준 70.5kg')).toBeVisible()
+  await save('2027-01-04', '69', '5')
+  await expect(form.getByText(/근육량 10~80kg 사이/)).toBeVisible()
+  await save('2027-01-04', '')
+  await expect(form.getByText('체중이나 근육량을 넣어 주세요')).toBeVisible()
+  await expect(trend.getByRole('button', { name: /고치기$/ })).toHaveCount(4)
+  await trend.getByRole('radio', { name: '근육량' }).click()
+  await expect(trend.getByRole('button', { name: /고치기$/ })).toHaveCount(1)
+  await trend.getByRole('button', { name: /34.1kg/ }).click()
+  await page.getByRole('dialog').getByLabel('근육량', { exact: true }).fill('34.5')
+  await page.getByRole('dialog').getByRole('button', { name: '저장' }).click()
+  await expect(trend.getByRole('button', { name: /34.5kg/ })).toBeVisible()
+  await trend.getByRole('radio', { name: '체중' }).click()
+  await trend.getByRole('button', { name: /1월 3일/ }).click()
+  await page.getByRole('button', { name: '지우기', exact: true }).click()
+  await expect(trend.getByText('임시 기준 72kg')).toBeVisible()
+})
+
+test('세 탭의 제목은 위치와 모양이 같다', async ({ page }) => {
+  const look = () => page.getByRole('heading', { level: 1 }).evaluate((e) => {
+    const { x, y, height } = e.getBoundingClientRect()
+    const c = getComputedStyle(e)
+    return [x, y, height, c.fontSize, c.fontWeight, c.fontFamily]
+  })
+  const body = await look()
+  await page.getByRole('button', { name: '캘린더' }).click()
+  await expect(page.getByRole('heading', { name: '기록' })).toBeVisible()
+  expect(await look()).toEqual(body)
+  await page.getByRole('button', { name: '오늘', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '오늘의 운동' })).toBeVisible()
+  expect(await look()).toEqual(body)
+})
+
+test('친업 한 칸과 휴식 시간을 저장한다', async ({ page }) => {
+  const settings = page.getByRole('region', { name: '종목 설정' })
+  await settings.getByRole('button', { name: /어시스트 친업/ }).click()
+  await expect(page.getByRole('dialog').getByText('한 칸').first()).toBeVisible()
+  await page.getByLabel('한 칸', { exact: true }).fill('5')
+  await page.getByRole('dialog').getByRole('button', { name: '저장', exact: true }).click()
+  await expect(settings.getByText('한 칸 5lb')).toBeVisible()
+  await settings.getByRole('button', { name: /스쿼트/ }).click()
+  await page.getByLabel('휴식 시간', { exact: true }).fill('180')
+  await page.getByRole('dialog').getByRole('button', { name: '저장', exact: true }).click()
+  await expect(page.getByLabel('휴식 시간', { exact: true })).toBeHidden()
+  await page.reload()
+  await page.getByRole('button', { name: '몸상태', exact: true }).click()
+  await expect(settings.getByText('한 칸 5lb')).toBeVisible()
+  await page.getByRole('button', { name: '오늘', exact: true }).click()
+  await start(page)
+  await complete(page, '준비 1세트')
+  await complete(page, '1세트')
+  await expect(page.getByRole('timer')).toHaveText(/^(3:00|2:5\d)$/)
+})
