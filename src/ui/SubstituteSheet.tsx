@@ -19,7 +19,7 @@ export function SubstituteSheet({ workout, item, data, onClose }: { workout: Wor
   const run = async (job: () => Promise<unknown>) => { if (await save(job)) onClose() }
 
   return (
-    <Sheet title="자리 없음" onClose={onClose}>
+    <Sheet title="종목 바꾸기" onClose={onClose}>
       <Text color="secondary" as="p" display="block">
         {started ? '이미 기록한 세트는 그대로 두고 남은 세트만 건너뛰어요.' : '오늘만 바꿔요.'}
       </Text>

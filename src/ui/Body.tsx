@@ -7,7 +7,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { useState } from 'react'
-import { addMeasures, deleteMeasure, editMeasure } from '@/data/actions'
+import { addMeasures, deleteMeasure, editMeasure, restoreMeasure } from '@/data/actions'
 import { bodyRef, muscleTrend } from '@/rules/body'
 import type { Measure } from '@/rules/types'
 import { BackupCard } from './Backup'
@@ -15,6 +15,7 @@ import { ExerciseSettings } from './ExerciseSettings'
 import { formatDay } from './format'
 import { PageTitle } from './parts/PageTitle'
 import { Sheet } from './parts/Sheet'
+import { UndoNotice } from './parts/UndoNotice'
 import { TrendChart } from './TrendChart'
 import { type AppData, useCommit, useSave } from './useAppData'
 import type { BackupState } from './useBackup'
@@ -87,6 +88,8 @@ function Trends({ measures, today }: { measures: Measure[]; today: string }) {
   const [kind, setKind] = useState<Kind>('weight')
   const [editing, setEditing] = useState<Measure | null>(null)
   const [all, setAll] = useState(false)
+  const [removed, setRemoved] = useState<Measure | null>(null)
+  const { error, save } = useSave()
   const list = measures.filter((m) => m.kind === kind && m.deletedAt === null).sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at)
   // 그래프는 하루 한 점. 실제로 잰 값이 있으면 첫 실행 때 적은 참고값은 뺀다.
   const measured = list.filter((m) => m.standard)
@@ -106,6 +109,12 @@ function Trends({ measures, today }: { measures: Measure[]; today: string }) {
         </SegmentedControl>
         <Text color="secondary" as="p" display="block">{summary}</Text>
         <TrendChart points={daily.slice(-30)} label={NAME[kind]} />
+        {removed && (
+          <UndoNotice text={`${formatDay(removed.date)} ${NAME[removed.kind]} 기록을 지웠어요`} onUndo={async () => {
+            if (await save(() => restoreMeasure(removed.id))) setRemoved(null)
+          }} />
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
         <div>
           {(all ? list.toReversed() : list.toReversed().slice(0, LIST)).map((m) => (
             <button key={m.id} type="button" className="line" aria-label={`${formatDay(m.date)} ${NAME[kind]} ${m.kg}kg 고치기`} onClick={() => setEditing(m)}>
@@ -117,12 +126,12 @@ function Trends({ measures, today }: { measures: Measure[]; today: string }) {
         </div>
         {!all && list.length > LIST && <Button variant="ghost" label="모두 보기" onClick={() => setAll(true)} />}
       </section>
-      {editing && <EditSheet measure={editing} today={today} onClose={() => setEditing(null)} />}
+      {editing && <EditSheet measure={editing} today={today} onClose={() => setEditing(null)} onDeleted={() => setRemoved(editing)} />}
     </Card>
   )
 }
 
-function EditSheet({ measure, today, onClose }: { measure: Measure; today: string; onClose: () => void }) {
+function EditSheet({ measure, today, onClose, onDeleted }: { measure: Measure; today: string; onClose: () => void; onDeleted: () => void }) {
   const [kg, setKg] = useState<number | null>(measure.kg)
   const [date, setDate] = useState(measure.date)
   const [wrong, setWrong] = useState(false)
@@ -138,7 +147,7 @@ function EditSheet({ measure, today, onClose }: { measure: Measure; today: strin
       <DateInput value={date} onChange={setDate} />
       {(wrong || error) && <p className="error" role="alert">{wrong ? rangeText([measure.kind]) : error}</p>}
       <Button variant="primary" label="저장" onClick={submit} />
-      <Button variant="destructive" label="지우기" onClick={async () => { if (await save(() => deleteMeasure(measure.id))) onClose() }} />
+      <Button variant="destructive" label="지우기" onClick={async () => { if (await save(() => deleteMeasure(measure.id))) { onDeleted(); onClose() } }} />
     </Sheet>
   )
 }

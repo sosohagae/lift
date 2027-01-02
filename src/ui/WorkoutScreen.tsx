@@ -10,7 +10,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Text } from '@astryxdesign/core/Text'
 import { ChevronLeft, Ellipsis } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { deleteSet, newId, saveSet, setMeta, updateSettings, updateWorkout } from '@/data/actions'
+import { deleteSet, newId, restoreSet, saveSet, setMeta, updateSettings, updateWorkout } from '@/data/actions'
 import { EXERCISES, slotById } from '@/rules/catalog'
 import { sameWeight, toKg } from '@/rules/load'
 import { historyFor, workingSets } from '@/rules/progression'
@@ -22,6 +22,7 @@ import { MoreSheet } from './MoreSheet'
 import { NumberDial } from './parts/NumberDial'
 import { RestBar } from './parts/RestBar'
 import { type Field, SetRow } from './parts/SetRow'
+import { UndoNotice } from './parts/UndoNotice'
 import { SetupCard } from './SetupCard'
 import { SubstituteSheet } from './SubstituteSheet'
 import { type AppData, useNow, useSave } from './useAppData'
@@ -76,7 +77,7 @@ export function WorkoutScreen({ workout, data, onBack }: { workout: Workout; dat
       <div className="between">
         <IconButton label="뒤로" icon={<ChevronLeft size={18} />} variant="secondary" onClick={onBack} />
         <div className="row">
-          {item && <Button label="자리 없음" variant="secondary" onClick={() => setSheet('substitute')} />}
+          {item && <Button label="종목 바꾸기" variant="secondary" onClick={() => setSheet('substitute')} />}
           <IconButton label="더보기" icon={<Ellipsis size={18} />} variant="secondary" onClick={() => setSheet('more')} />
         </div>
       </div>
@@ -174,6 +175,7 @@ function ItemPanel({ workout, item, warmup, data, paused, progress }: {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   const [field, setField] = useState<Field>('reps')
   const [editing, setEditing] = useState<string | null>(null)
+  const [removed, setRemoved] = useState<{ set: SetRecord; at: number; name: string } | null>(null)
   const draft = drafts[key] ?? defaults(warmup, index)
   // 같은 세트를 여러 번 눌러도 같은 ID라 하나만 남는다.
   const setId = useMemo(newId, [key])
@@ -191,6 +193,7 @@ function ItemPanel({ workout, item, warmup, data, paused, progress }: {
       openedAt.current = Date.now()
       setField('reps')
       setEditing(null)
+      setRemoved(null)
     }
     busy.current = false
   }
@@ -261,9 +264,18 @@ function ItemPanel({ workout, item, warmup, data, paused, progress }: {
         <div className="row">
           <Button variant="secondary" label="고치기 끝" onClick={() => setEditing(null)} />
           <Button variant="ghost" label="이 세트 지우기" onClick={async () => {
-            if (await save(() => deleteSet(workout.id, item.slotId, edited.id))) setEditing(null)
+            const at = item.sets.findIndex((s) => s.id === edited.id)
+            const name = `${edited.warmup ? '준비 ' : ''}${(edited.warmup ? warmed : working).indexOf(edited) + 1}세트`
+            if (!await save(() => deleteSet(workout.id, item.slotId, edited.id))) return
+            setEditing(null)
+            setRemoved({ set: edited, at, name })
           }} />
         </div>
+      )}
+      {removed && !edited && (
+        <UndoNotice text={`${removed.name}를 지웠어요`} onUndo={async () => {
+          if (await save(() => restoreSet(workout.id, item.slotId, removed.set, removed.at))) setRemoved(null)
+        }} />
       )}
     </>
   )

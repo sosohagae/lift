@@ -33,7 +33,7 @@ const markCss = (marks: ReturnType<typeof dayMarks>) =>
     .filter(([date]) => /^\d{4}-\d{2}-\d{2}$/.test(date))
     .map(([date, mark]) => {
       const cell = `.workout-calendar button[data-date="${date}"]`
-      return `${cell}{background:${paint(mark)};padding-bottom:8px}${cell},${cell} *{color:var(--ink)}${cell}::after{content:"${markName(mark)}"}`
+      return `${cell}{background:${paint(mark)};padding-bottom:10px}${cell},${cell} *{color:var(--ink)}${cell}::after{content:"${markName(mark)}"}`
     })
     .join('')
 

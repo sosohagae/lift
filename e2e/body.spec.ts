@@ -38,6 +38,8 @@ test('체중과 근육량을 한 번에, 또는 한쪽만 저장한다', async (
   await trend.getByRole('button', { name: /1월 3일/ }).click()
   await page.getByRole('button', { name: '지우기', exact: true }).click()
   await expect(trend.getByText('임시 기준 72kg')).toBeVisible()
+  await page.getByRole('button', { name: '되돌리기' }).click()
+  await expect(trend.getByText('최근 7일 기준 70.5kg')).toBeVisible()
 })
 
 test('세 탭의 제목은 위치와 모양이 같다', async ({ page }) => {
@@ -47,7 +49,7 @@ test('세 탭의 제목은 위치와 모양이 같다', async ({ page }) => {
     return [x, y, height, c.fontSize, c.fontWeight, c.fontFamily]
   })
   const body = await look()
-  await page.getByRole('button', { name: '캘린더' }).click()
+  await page.getByRole('button', { name: '기록', exact: true }).click()
   await expect(page.getByRole('heading', { name: '기록' })).toBeVisible()
   expect(await look()).toEqual(body)
   await page.getByRole('button', { name: '오늘', exact: true }).click()

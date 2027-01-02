@@ -79,7 +79,7 @@ test('예전 루틴의 기록을 열고, 예전 루틴으로 하던 운동을 �
   const active = workout('B', '2027-01-04', ['deadlift', 'leg_press', 'chest_press'].map((id, i) =>
     item(id, '2027-01-04', { plan, ...(i ? { reps: [] } : {}) })), { endedAt: null })
   await open(page, { workouts: [done] })
-  await page.getByRole('button', { name: '캘린더' }).click()
+  await page.getByRole('button', { name: '기록', exact: true }).click()
   await page.getByRole('radio', { name: '년' }).click()
   await page.getByRole('radio', { name: '월' }).click()
   await page.getByRole('button', { name: /이전 달/ }).click()

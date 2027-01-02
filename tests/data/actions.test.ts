@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import {
-  activeWorkout, addMeasures, deleteWorkout, finishWorkout, localDate, replaceItem, saveSet, startWorkout, updateSettings, updateWorkout,
+  activeWorkout, addMeasures, deleteMeasure, deleteSet, deleteWorkout, finishWorkout, localDate, replaceItem, restoreMeasure, restoreSet, saveSet, startWorkout, updateSettings, updateWorkout,
 } from '@/data/actions'
 import { db } from '@/data/db'
 import { slotById } from '@/rules/catalog'
@@ -88,3 +88,17 @@ test('삭제는 표시만 하고, 없는 기록은 오류를 낸다', async () =
   expect((await db.measures.toArray()).map((m) => m.kg).sort()).toEqual([34, 70])
 })
 test('날짜는 휴대폰의 현지 날짜', () => expect(localDate(local(4, 23, 59))).toBe('2027-01-04'))
+test('지운 세트와 몸 기록을 되돌린다', async () => {
+  const id = await startWorkout(plan(), 70, local(4, 19, 0))
+  for (const s of ['a', 'b', 'c']) await saveSet(id, 'squat', set(s, 1))
+  await deleteSet(id, 'squat', 'b')
+  await restoreSet(id, 'squat', set('b', 1), 1)
+  await restoreSet(id, 'squat', set('b', 1), 1)
+  expect((await db.workouts.get(id))!.items[0].sets.map((s) => s.id)).toEqual(['a', 'b', 'c'])
+
+  await addMeasures([{ kind: 'weight', kg: 72, date: today, at: 1, standard: true, device: '' }])
+  const [m] = await db.measures.toArray()
+  await deleteMeasure(m.id)
+  await restoreMeasure(m.id)
+  expect(await db.measures.get(m.id)).toMatchObject({ deletedAt: null, rev: 3 })
+})

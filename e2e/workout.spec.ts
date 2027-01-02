@@ -58,6 +58,10 @@ test('무게를 눌러 조절하고, 지난 세트도 고친다', async ({ page 
   await page.getByRole('button', { name: '횟수 늘리기' }).click()
   await expect(page.getByRole('button', { name: '1세트 횟수 9회', exact: true })).toBeVisible()
   expect((await stored(page))[0].items[1].sets.at(-1)).toMatchObject({ reps: 9, weight: { value: 42.5 } })
+  await page.getByRole('button', { name: '이 세트 지우기' }).click()
+  await expect(page.getByText('3세트 중 0세트 완료')).toBeVisible()
+  await page.getByRole('button', { name: '되돌리기' }).click()
+  await expect(page.getByText('3세트 중 1세트 완료')).toBeVisible()
 })
 
 test('첫날 무게를 정하고, 한 종목을 끝낸 뒤 다음으로 간다', async ({ page }) => {
@@ -94,9 +98,9 @@ test('횟수가 크게 줄면 더 쉬라고 알리고, 45분부터 남은 시간
   expect((await stored(page))[0].items.find((i) => i.slotId === 'db_lateral')!.stop).toBe('schedule')
 })
 
-test('자리 없음은 오늘만 바뀐다', async ({ page }) => {
+test('종목 바꾸기는 오늘만 바뀐다', async ({ page }) => {
   await skipItem(page)
-  await page.getByRole('button', { name: '자리 없음' }).click()
+  await page.getByRole('button', { name: '종목 바꾸기' }).click()
   await page.getByRole('button', { name: '덤벨 벤치 프레스' }).click()
   await expect(heading(page)).toHaveText('덤벨 벤치 프레스')
   await page.getByLabel('시작 무게', { exact: true }).fill('16')
@@ -118,7 +122,7 @@ test('통증으로 멈춘 종목은 다음에 직접 선택한다', async ({ pag
   await open(page, { workouts: [full('A', '2026-12-29'), full('B', '2027-01-01')] })
   await start(page)
   await page.getByRole('button', { name: '더보기' }).click()
-  await page.getByRole('button', { name: '그만하기' }).click()
+  await page.getByRole('button', { name: '이 종목 그만하기' }).click()
   await page.getByRole('button', { name: '아파요' }).click()
   await expect(heading(page)).toHaveText('벤치 프레스')
   await complete(page, '준비 1세트')

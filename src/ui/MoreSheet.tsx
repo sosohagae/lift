@@ -33,7 +33,7 @@ export function MoreSheet({ workout, item, onClose, onFinish }: { workout: Worko
                 <Button variant="secondary" label="본세트 추가" onClick={() => edit((_, i) => { i.extraSets += 1 })} />
                 <Button variant="secondary" label="준비 세트 추가" onClick={() => edit((_, i) => { i.warmups = Math.max(i.warmups, warmed) + 1 })} />
                 {item.warmups > warmed && <Button variant="secondary" label="준비 세트 건너뛰기" onClick={() => edit((_, i) => { i.warmups = warmed })} />}
-                <Button variant="secondary" label="그만하기" onClick={() => setStopping(true)} />
+                <Button variant="secondary" label="이 종목 그만하기" onClick={() => setStopping(true)} />
               </>
             )}
             <Button variant="primary" label="운동 끝내기" onClick={onFinish} />

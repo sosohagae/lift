@@ -43,7 +43,7 @@ export async function complete(page: Page, name: string) {
 }
 export const start = (page: Page) => page.getByRole('button', { name: '운동 시작' }).click()
 export const skipItem = async (page: Page) => {
-  await page.getByRole('button', { name: '자리 없음' }).click()
+  await page.getByRole('button', { name: '종목 바꾸기' }).click()
   const before = await page.locator('h1').textContent()
   await page.getByRole('button', { name: /건너뛰기$/ }).last().click()
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(before!)

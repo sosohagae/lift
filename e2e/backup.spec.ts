@@ -69,7 +69,7 @@ test('오프라인 기록이 백업되고, 새 브라우저에서 모두 돌아�
   await phone.getByRole('button', { name: '내 기록 불러오기' }).click()
   await signIn(phone, user.email)
   await expect(phone.getByText('루틴 B', { exact: true })).toBeVisible()
-  await tab(phone, '캘린더')
+  await tab(phone, '기록')
   await expect(phone.getByRole('button', { name: new RegExp(`${Number(now.date.slice(8))}일, 루틴 A`) })).toBeVisible()
   const [a, b] = await Promise.all([stored(page), stored(phone)])
   expect(b).toEqual(a)

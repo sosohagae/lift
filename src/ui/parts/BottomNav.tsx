@@ -1,7 +1,7 @@
 import { Activity, CalendarDays, LayoutGrid } from 'lucide-react'
 
 export type Tab = 'today' | 'calendar' | 'body'
-const TABS = [['today', '오늘', LayoutGrid], ['calendar', '캘린더', CalendarDays], ['body', '몸상태', Activity]] as const
+const TABS = [['today', '오늘', LayoutGrid], ['calendar', '기록', CalendarDays], ['body', '몸상태', Activity]] as const
 
 export function BottomNav({ at, onChange }: { at: Tab; onChange: (tab: Tab) => void }) {
   return (

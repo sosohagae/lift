@@ -6,7 +6,7 @@ const workouts = [full('A', '2027-01-02'), full('A', '2027-01-04', { bench: { re
 
 test.beforeEach(async ({ page }) => {
   await open(page, { workouts, date: '2027-01-09' })
-  await page.getByRole('button', { name: '캘린더' }).click()
+  await page.getByRole('button', { name: '기록', exact: true }).click()
 })
 const mark = (page: import('@playwright/test').Page, date: string) =>
   page.locator(`.workout-calendar button[data-date="${date}"]`).evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::after').content])
@@ -43,7 +43,7 @@ test('지난 세트를 고치면 다음 추천이 바뀐다', async ({ page }) =
   await page.getByRole('button', { name: '오늘', exact: true }).click()
   await page.getByRole('radio', { name: 'A', exact: true }).click()
   await expect(page.getByText('▲ 2.5kg')).toBeVisible()
-  await page.getByRole('button', { name: '캘린더' }).click()
+  await page.getByRole('button', { name: '기록', exact: true }).click()
   await page.locator('.workout-calendar button[data-date="2027-01-04"]').click()
   await expect(page.getByText(/60분, 250kcal 소모/)).toBeVisible()
   await page.getByRole('button', { name: '벤치 프레스 3세트 고치기' }).click()

@@ -10,11 +10,13 @@ import { RegisterSW } from './RegisterSW'
 import { Today } from './Today'
 import { useAppData } from './useAppData'
 import { useBackup } from './useBackup'
+import { useTextSize } from './useTextSize'
 import { WorkoutScreen } from './WorkoutScreen'
 
 const RESUME_MS = 3 * 60 * 60 * 1000
 
 export function App() {
+  useTextSize()
   const data = useAppData()
   const backup = useBackup(data)
   const [tab, setTab] = useState<Tab>('today')

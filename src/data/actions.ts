@@ -79,6 +79,13 @@ export const replaceItem = (workoutId: string, next: PlannedItem, equipment: str
     w.items[w.items.indexOf(item)] = { ...toItem(next, equipment), sets: item.sets, warmups: item.warmups }
   })
 
+/** 지운 세트를 있던 자리에 되돌린다. */
+export const restoreSet = (workoutId: string, slotId: string, set: SetRecord, index: number) =>
+  updateWorkout(workoutId, (w) => {
+    const { sets } = itemOf(w, slotId)
+    if (!sets.some((s) => s.id === set.id)) sets.splice(index, 0, set)
+  })
+
 export async function finishWorkout(id: string, effort: Effort | null): Promise<void> {
   await updateWorkout(id, (w) => {
     const end = lastSetAt(w) ?? w.startedAt
@@ -99,6 +106,7 @@ export const addMeasures = (list: NewMeasure[]) =>
   db.transaction('rw', db.measures, () => db.measures.bulkAdd(list.map((m) => ({ ...fresh(), ...m, id: newId() }))))
 export const editMeasure = (id: string, edit: Pick<Measure, 'kg' | 'date'>) => change(db.measures, id, (m) => { Object.assign(m, edit) })
 export const deleteMeasure = (id: string) => change(db.measures, id, (m) => { m.deletedAt = Date.now() })
+export const restoreMeasure = (id: string) => change(db.measures, id, (m) => { m.deletedAt = null })
 
 export const emptySettings = (): AppSettings => ({
   id: 'app', rev: 0, dirtySince: null, deletedAt: null, onboardedOn: null, painBreakFrom: null, exercises: {}, setChanges: [],
